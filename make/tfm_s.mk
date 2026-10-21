@@ -222,6 +222,10 @@ TFM_COMPILE_COMMANDS_SRC_PATH:=$(call TFM_PATH_MIXED,$(TFM_BUILD_DIR)/compile_co
 # application Makefile. If library is not relevant for device (e.g SRF, SERT utils, etc.) - call
 # to TFM_SETUP_MTB_LIBRARY with empty variables will do nothing.
 
+# === CMSIS ===
+# Use CMSIS_PATH to specify custom CMSIS library location
+$(eval $(call TFM_SETUP_MTB_LIBRARY,CMSIS_PATH,CMSIS_PATH,SEARCH_cmsis))
+
 # === core-lib ===
 # Use IFX_CORE_LIB_PATH to specify custom core-lib library location
 $(eval $(call TFM_SETUP_MTB_LIBRARY,IFX_CORE_LIB_PATH,IFX_CORE_LIB_PATH,SEARCH_core-lib))
@@ -246,17 +250,7 @@ $(eval $(call TFM_SETUP_MTB_LIBRARY,IFX_SE_RT_SERVICES_UTILS_PATH,IFX_SE_RT_SERV
 
 # === TF-PSA-Crypto ===
 # Use TFM_LIB_TF_PSA_CRYPTO to specify custom TF-PSA-Crypto library location
-$(eval $(call TFM_SETUP_MTB_LIBRARY,TF_PSA_CRYPTO_PATH,TFM_LIB_TF_PSA_CRYPTO,SEARCH_TF-PSA-Crypto))
-
-# === mldsa-native (TF-PSA-Crypto submodule) ===
-# Exclude the mldsa-native submodule from MTB source auto-discovery to avoid
-# duplicate mldsa_native.o collisions. mtbninja honors .cyignore files but not
-# the CY_IGNORE make variable, so inject a .cyignore into the TF-PSA-Crypto asset
-# at make-parse time. The submodule is still built by TF-M's own CMake build.
-ifneq ($(SEARCH_TF-PSA-Crypto),)
-IFX_TF_PSA_CRYPTO_CYIGNORE:=$(abspath $(SEARCH_TF-PSA-Crypto))/.cyignore
-$(shell grep -qsF "drivers/pqcp/mldsa-native" "$(IFX_TF_PSA_CRYPTO_CYIGNORE)" 2>/dev/null || echo "drivers/pqcp/mldsa-native" >> "$(IFX_TF_PSA_CRYPTO_CYIGNORE)")
-endif
+$(eval $(call TFM_SETUP_MTB_LIBRARY,TF_PSA_CRYPTO_PATH,TFM_LIB_TF_PSA_CRYPTO,SEARCH_ifx-tf-psa-crypto))
 
 # === QCBOR ===
 # Use TFM_LIB_QCBOR to specify custom QCBOR library location

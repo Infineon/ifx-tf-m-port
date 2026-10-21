@@ -589,6 +589,8 @@
     <ParamString id='memories' default='`${memoryIds()}`' />
     <ParamString id='default_memory' default='`${isPsc3m6 || isPsc3p8 ? "FLASH" : "RRAM"}`' />
     <ParamString id='smif_or_default' default='`${splitFind(memories, "SMIF0MEM0") != -1 ? "SMIF0MEM0" : splitFind(memories, "SMIF0MEM1") != -1 ? "SMIF0MEM1" : splitFind(memories, "SMIF0MEM2") != -1 ? "SMIF0MEM2" : splitFind(memories, "SMIF0MEM3") != -1 ? "SMIF0MEM3" : splitFind(memories, "SMIF1MEM0") != -1 ? "SMIF1MEM0" : splitFind(memories, "SMIF1MEM1") != -1 ? "SMIF1MEM1" : splitFind(memories, "SMIF1MEM2") != -1 ? "SMIF1MEM2" : splitFind(memories, "SMIF1MEM3") != -1 ? "SMIF1MEM3" : default_memory}`' />
+    <ParamBool id='has_sram' default='`${splitFind(memories, "SRAM") != -1}`' />
+    <ParamBool id='has_socmem_ram' default='`${splitFind(memories, "SOCMEM_RAM") != -1}`' />
 
     <!-- TFM_ITS -->
     <ParamString id='tfm_its_memory_default_size' default='`${isPsc3m6 || isPsc3p8 ? "0x00001000" : "0x00002000"}`' />
@@ -1551,8 +1553,8 @@
       <FixIt action='SET_PARAM' target='`${m33s_data_location}`.domain' value='`${M33S_domain_id}`' valid='true' description='Change memory region "`${tfm_data_memory_default_name}`" domain to "M33S"' />
     </DRC>
     <DRC type='INFO' text='Memory region "`${tfm_data_memory_default_name}`" memory "`${m33s_data_memory}`" is not supported by TF-M.' condition='`${m33s_data_memory ne "SRAM" &amp;&amp; m33s_data_memory ne "SOCMEM_RAM"}`'>
-      <FixIt action='SET_PARAM' target='`${m33s_data_location}`.memoryId' value='SRAM' valid='true' description='Change "`${tfm_data_memory_default_name}`" memory to "SRAM" (preferred)' />
-      <FixIt action='SET_PARAM' target='`${m33s_data_location}`.memoryId' value='SOCMEM_RAM' valid='true' description='Change "`${tfm_data_memory_default_name}`" memory to "SOCMEM_RAM"' />
+      <FixIt action='SET_PARAM' target='`${m33s_data_location}`.memoryId' value='SRAM' valid='`${has_sram}`' description='Change "`${tfm_data_memory_default_name}`" memory to "SRAM" (preferred)' />
+      <FixIt action='SET_PARAM' target='`${m33s_data_location}`.memoryId' value='SOCMEM_RAM' valid='`${has_socmem_ram}`' description='Change "`${tfm_data_memory_default_name}`" memory to "SOCMEM_RAM"' />
     </DRC>
 
     <!-- TF-M Image Secondary Slot region (m33s_nvm / m33_nvm) -->
@@ -1587,7 +1589,7 @@
       <FixIt action='SET_PARAM' target='`${m33s_shared_location}`.domain' value='`${M33S_domain_id}`' valid='true' description='Change memory region "`${tfm_shared_data_memory_default_name}`" domain to "M33S"' />
     </DRC>
     <DRC type='INFO' text='Memory region "`${tfm_shared_data_memory_default_name}`" memory "`${m33s_shared_memory}`" is not supported by TF-M.' condition='`${m33s_shared_memory ne "SRAM" &amp;&amp; m33s_shared_memory ne default_memory}`'>
-      <FixIt action='SET_PARAM' target='`${m33s_shared_location}`.memoryId' value='SRAM' valid='true' description='Change "`${tfm_shared_data_memory_default_name}`" memory to "SRAM"' />
+      <FixIt action='SET_PARAM' target='`${m33s_shared_location}`.memoryId' value='SRAM' valid='`${has_sram}`' description='Change "`${tfm_shared_data_memory_default_name}`" memory to "SRAM"' />
     </DRC>
 
     <!-- TF-M Image Execute region (m33s_code / m33_code) -->
@@ -1605,8 +1607,8 @@
       </FixItBatch>
     </DRC>
     <DRC type='INFO' text='Memory region "`${m33s_code_MEMORY_NAME}`" memory "`${m33s_code_memory}`" is not supported by TF-M.' condition='`${use_separate_execute_region &amp;&amp; m33s_code_memory ne "SRAM" &amp;&amp; m33s_code_memory ne "SOCMEM_RAM"}`'>
-      <FixIt action='SET_PARAM' target='`${m33s_code_location}`.memoryId' value='SRAM' valid='true' description='Change "`${m33s_code_MEMORY_NAME}`" memory to "SRAM" (preferred)' />
-      <FixIt action='SET_PARAM' target='`${m33s_code_location}`.memoryId' value='SOCMEM_RAM' valid='true' description='Change "`${m33s_code_MEMORY_NAME}`" memory to "SOCMEM_RAM"' />
+      <FixIt action='SET_PARAM' target='`${m33s_code_location}`.memoryId' value='SRAM' valid='`${has_sram}`' description='Change "`${m33s_code_MEMORY_NAME}`" memory to "SRAM" (preferred)' />
+      <FixIt action='SET_PARAM' target='`${m33s_code_location}`.memoryId' value='SOCMEM_RAM' valid='`${has_socmem_ram}`' description='Change "`${m33s_code_MEMORY_NAME}`" memory to "SOCMEM_RAM"' />
     </DRC>
 
     <!-- Custom Partitions -->
