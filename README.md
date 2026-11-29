@@ -110,7 +110,9 @@ Manual configuration and assignment of memory regions and peripherals to protect
   Protection domains are created automatically when TF-M services are enabled.
   Each TF-M service operates within its own protection domain, which isolates its memory and peripheral resources from others.
   The SPM service specifically is managed by the M33S protection domain.
-  Review or modify protection domain parameters using the "Show Expert-Level Protection Domain Parameters" checkbox.
+  Review or modify protection domain parameters using the "Show Expert-Level Configuration" checkbox in the Overview group.
+  The same checkbox shows the "Configure TF-M protection domains" and "Configure memory regions for secure project" checkboxes;
+  while it is cleared, both stay set.
 
 - **Memory Configuration**
   Required memory regions are created when enabling certain TF-M services.
@@ -136,7 +138,7 @@ Configure your build using the following variables in your Makefile:
     - `IFX_PDL_LIB_PATH`
     - `IFX_SE_RT_SERVICES_UTILS_PATH`
     - `TF_PSA_CRYPTO_PATH`
-- `TFM_BUILD_DIR`: Location of the build directory.
+- `TFM_BUILD_DIR`: Location of the TF-M CMake build directory (defaults to `<secure-project>/build/tfm`; when overriding, use a subdirectory of `<secure-project>/build` so `make clean` removes it, or set ModusToolbox `CY_BUILD_LOCATION` for long workspace paths).
 - `TFM_COMPILE_COMMANDS_PATH`: Path for `compile_commands.json`.
 - `TFM_CMAKE_BUILD_TYPE`: Override CMake build type.
 - `CONFIG`: Sets `CMAKE_BUILD_TYPE` if `TFM_CMAKE_BUILD_TYPE` is not specified. Possible values:
@@ -152,7 +154,7 @@ Configure your build using the following variables in your Makefile:
 ```makefile
 TFM_GIT_URL=https://github.com/your-org/trusted-firmware-m.git
 TFM_GIT_REF=main
-TFM_BUILD_DIR=./build
+TFM_BUILD_DIR=./build/tfm_custom
 ```
 
 ### Using Additional Libraries in the TF‑M Secure Image

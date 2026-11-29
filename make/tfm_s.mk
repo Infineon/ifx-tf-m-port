@@ -159,10 +159,13 @@ TFM_CONFIGURE_OPTIONS+= -DCONFIG_TFM_ENABLE_FP:BOOL=ON
 endif # ($(VFP_SELECT),softfloat)
 
 ifndef TFM_BUILD_DIR
-TFM_BUILD_DIR:=$(call TFM_PATH_MIXED,$(MTB_TOOLS__OUTPUT_CONFIG_DIR))
+TFM_BUILD_DIR:=$(call TFM_PATH_MIXED,$(MTB_TOOLS__OUTPUT_BASE_DIR)/tfm)
+else
+override TFM_BUILD_DIR:=$(if $(findstring CYGWIN,$(TFM_OS)),$(shell cygpath -i -m -a "$(TFM_BUILD_DIR)"),$(abspath $(TFM_BUILD_DIR)))
 endif
 TFM_TOOLS_DIR:=$(call TFM_PATH_MIXED,$(TFM_TMP_DIR)/tools)
 
+TFM_MAP_FILE:=tfm_s.map
 ifeq ($(TOOLCHAIN),GCC_ARM)
 # Setup GCC toolchain
 TFM_TOOLCHAIN_FILE?=$(call TFM_PATH_MIXED,$(abspath $(TFM_SRC_DIR)/toolchain_GNUARM.cmake))
@@ -183,6 +186,8 @@ endif
 else ifeq ($(TOOLCHAIN),ARM)
 # Setup ARM toolchain
 TFM_TOOLCHAIN_FILE?=$(call TFM_PATH_MIXED,$(abspath $(TFM_SRC_DIR)/toolchain_ARMCLANG.cmake))
+# CMake's armlink rule names the map after the full target file name (tfm_s.axf)
+TFM_MAP_FILE:=tfm_s.axf.map
 ifneq ($(MTB_TOOLCHAIN_ARM__BASE_DIR),)
 export TFM_TOOLCHAIN_PATH?=$(call TFM_PATH_SHELL,$(MTB_TOOLCHAIN_ARM__BASE_DIR)/bin)
 endif
@@ -499,6 +504,7 @@ endif
 	install $(TFM_BUILD_DIR)/bin/tfm_s.elf $(MTB_TOOLS__OUTPUT_CONFIG_DIR)/$(APPNAME).elf && \
 	install $(TFM_BUILD_DIR)/bin/tfm_s.hex $(MTB_TOOLS__OUTPUT_CONFIG_DIR)/$(APPNAME).hex && \
 	install $(TFM_BUILD_DIR)/bin/tfm_s.bin $(MTB_TOOLS__OUTPUT_CONFIG_DIR)/$(APPNAME).bin && \
+	install $(TFM_BUILD_DIR)/bin/$(TFM_MAP_FILE) $(MTB_TOOLS__OUTPUT_CONFIG_DIR)/$(APPNAME).map && \
 	mkdir -p $(MTB_TOOLS__OUTPUT_BASE_DIR)/last_config && \
 	install $(TFM_BUILD_DIR)/bin/tfm_s.elf $(MTB_TOOLS__OUTPUT_BASE_DIR)/last_config/$(APPNAME).elf && \
 	install $(TFM_BUILD_DIR)/bin/tfm_s.hex $(MTB_TOOLS__OUTPUT_BASE_DIR)/last_config/$(APPNAME).hex && \
